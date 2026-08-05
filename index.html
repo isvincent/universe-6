@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7568ee">
+  <meta name="description" content="從原子開始，一路合成到浩瀚宇宙的互動式 2048 遊戲。">
+  <title>宇宙尺度 2048｜從原子合成宇宙</title>
+  <style>
+    :root {
+      --ink:#14204d; --muted:#64709a; --paper:#fff; --cream:#fffaf2;
+      --coral:#ff6f7d; --violet:#7568ee; --yellow:#ffd45f; --mint:#65e2b7;
+      --gap:12px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; min-width:320px; color:var(--ink); font-size:17px;
+      font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+      background:radial-gradient(circle at 8% 17%,rgba(75,225,205,.18),transparent 24rem),radial-gradient(circle at 90% 36%,rgba(255,211,96,.19),transparent 24rem),linear-gradient(180deg,#fffdf8 0%,#f9f7ff 58%,#fffaf2 100%);
+    }
+    button,input{font:inherit} button{color:inherit}
+    button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffb13c;outline-offset:3px}
+    .site-shell{min-height:100vh;position:relative;overflow:hidden;isolation:isolate}
+    .space-art{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+    .space-art i{position:absolute;left:calc((var(--n) * 5.55%) + 1%);top:calc((var(--n) * 41px) + 28px);width:5px;height:5px;border-radius:50%;background:#7667e8;opacity:.3;animation:twinkle calc(2.8s + (var(--n) * .12s)) ease-in-out infinite alternate}
+    .space-art i:nth-of-type(3n){width:8px;height:8px;background:#ffb65a}.space-art i:nth-of-type(4n){background:#37cbaa}
+    .orbit{position:absolute;border:2px solid rgba(117,104,238,.08);border-radius:50%;transform:rotate(-18deg)}
+    .orbit-one{width:620px;height:210px;left:-240px;top:360px}.orbit-two{width:560px;height:190px;right:-240px;top:760px}
+    .planet{position:absolute;border-radius:50%;box-shadow:inset -12px -10px 0 rgba(55,44,137,.14),0 12px 35px rgba(75,55,150,.15);animation:float 6s ease-in-out infinite}
+    .planet::after{content:"";position:absolute;left:-35%;right:-35%;top:44%;height:12%;border:4px solid currentColor;border-radius:50%;transform:rotate(-15deg);opacity:.35}
+    .planet-one{width:84px;height:84px;right:4vw;top:190px;background:linear-gradient(145deg,#ffd961,#ff8b67);color:#db6a64}
+    .planet-two{width:58px;height:58px;left:3vw;top:820px;background:linear-gradient(145deg,#70ebc4,#55abdf);color:#4b83c1;animation-delay:-2s}
+    .topbar{width:min(1240px,calc(100% - 40px));margin:auto;padding:24px 0;display:flex;justify-content:space-between;align-items:center;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-size:clamp(1.15rem,2vw,1.4rem);font-weight:950}.brand strong{color:var(--coral)}
+    .brand-mark{display:grid;place-items:center;width:45px;height:45px;border-radius:15px;background:linear-gradient(145deg,#30267c,#7464ea);color:#fff;font-size:1.5rem;box-shadow:0 7px 0 #62d6c5,0 12px 24px rgba(58,45,135,.18)}
+    .header-actions{display:flex;gap:11px}
+    .sound-button,.new-button,.undo-button,.secondary-button{min-height:47px;border:0;border-radius:14px;padding:0 17px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .18s,box-shadow .18s,background .18s}
+    .sound-button:hover,.new-button:hover,.undo-button:hover,.secondary-button:hover{transform:translateY(-2px)}
+    .sound-button{background:rgba(255,255,255,.86);border:1px solid #e5e3f6;box-shadow:0 6px 20px rgba(56,48,116,.08)}
+    .sound-button .sound-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#e9e6ff;color:#5749c7}.sound-label{font-size:.92rem}
+    .new-button{background:linear-gradient(135deg,#ff7a83,#ff625f);color:#fff;box-shadow:0 7px 0 #d94c52,0 12px 23px rgba(218,75,81,.18)}
+    .new-button:active{transform:translateY(4px);box-shadow:0 3px 0 #d94c52}
+    .hero{width:min(1240px,calc(100% - 40px));margin:45px auto 34px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:42px}
+    .eyebrow{margin:0 0 15px;color:#62709a;font-size:.92rem;font-weight:900;letter-spacing:.07em}.eyebrow span{display:inline-block;margin-right:9px;padding:6px 10px;border-radius:999px;background:#d9f9ee;color:#188a6c;letter-spacing:.04em}
+    h1{margin:0;max-width:810px;font-size:clamp(2.5rem,5.5vw,5.1rem);line-height:1.06;letter-spacing:-.06em;font-weight:950}h1 em{font-style:normal;color:transparent;background:linear-gradient(90deg,#6456dd,#a14fe4 48%,#f35e91);background-clip:text;-webkit-background-clip:text}
+    .intro{max-width:700px;margin:24px 0 0;color:var(--muted);font-size:clamp(1.02rem,1.7vw,1.18rem);line-height:1.82;font-weight:650}
+    .score-cluster{display:flex;gap:13px}.score-card{width:145px;min-height:117px;border-radius:22px;padding:19px;color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 28px rgba(45,40,105,.17)}
+    .score-card::before{content:"✦";position:absolute;right:-2px;bottom:-23px;font-size:5.5rem;opacity:.13;transform:rotate(14deg)}.score-card.coral{background:linear-gradient(145deg,#ff8a7d,#f85f78)}.score-card.violet{background:linear-gradient(145deg,#8b78fa,#5f55d9)}
+    .score-card span{display:block;font-size:.88rem;font-weight:800;opacity:.92}.score-card strong{display:block;margin-top:7px;font-size:2rem;line-height:1}.score-card small{display:block;margin-top:11px;font-size:.74rem;font-weight:800;opacity:.72}
+    .game-layout{width:min(1240px,calc(100% - 40px));margin:auto;padding-bottom:72px;display:grid;grid-template-columns:minmax(510px,1.25fr) minmax(360px,.84fr);gap:26px;align-items:start}.game-column{min-width:0}
+    .game-toolbar{min-height:64px;padding:7px 4px;display:flex;justify-content:space-between;align-items:center;gap:15px}.play-status{display:flex;align-items:center;gap:9px}.play-status strong{font-size:1.04rem}.status-dot{width:11px;height:11px;background:#2ec889;border-radius:50%;box-shadow:0 0 0 5px #d7f7e9;animation:pulse 1.7s ease-in-out infinite}.desktop-hint{color:var(--muted);font-size:.88rem;font-weight:650;padding-left:6px}
+    .undo-button{min-height:43px;background:#fff;border:1px solid #e0e0ef;box-shadow:0 5px 15px rgba(45,40,90,.07)}.undo-button:disabled{opacity:.44;cursor:not-allowed;transform:none;box-shadow:none}.undo-button .undo-icon{color:var(--violet);font-size:1.3rem}kbd{padding:2px 6px;border-radius:6px;background:#f0eff8;color:#7a7994;font-family:inherit;font-size:.7rem}
+    .board{width:100%;aspect-ratio:1;position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);padding:var(--gap);border-radius:28px;background:linear-gradient(145deg,#8481dc,#6968c6);border:6px solid #fff;box-shadow:0 26px 55px rgba(61,52,145,.22),inset 0 0 0 2px rgba(45,39,122,.15);touch-action:none;user-select:none}
+    .board::before{content:"";position:absolute;inset:0;border-radius:21px;background:radial-gradient(circle at 14% 15%,rgba(255,255,255,.13) 0 2px,transparent 3px),radial-gradient(circle at 75% 83%,rgba(255,255,255,.12) 0 2px,transparent 3px);background-size:70px 70px,91px 91px;pointer-events:none}.board-cell{border-radius:18px;background:rgba(255,255,255,.2);box-shadow:inset 0 2px 7px rgba(35,28,106,.14)}
+    .tile{--cell:calc((100% - (var(--gap) * 5)) / 4);position:absolute;width:var(--cell);height:var(--cell);left:calc(var(--gap) + (var(--col) * (var(--cell) + var(--gap))));top:calc(var(--gap) + (var(--row) * (var(--cell) + var(--gap))));display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:18px;background:var(--tile-color);color:#17204b;box-shadow:0 8px 0 var(--tile-shadow),0 13px 18px rgba(27,24,90,.2);transition:left .15s,top .15s;z-index:2;overflow:hidden}
+    .tile::before{content:"";position:absolute;width:78%;height:78%;left:-24%;top:-24%;border-radius:50%;background:rgba(255,255,255,.25)}.tile::after{content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.4);border-radius:13px;pointer-events:none}.tile-icon{position:relative;font-size:clamp(1.2rem,3vw,2rem);line-height:1;margin-bottom:5px;opacity:.88}.tile strong{position:relative;font-size:clamp(.93rem,2.55vw,1.65rem);line-height:1.15;white-space:nowrap}.tile small{position:relative;margin-top:5px;font-size:clamp(.72rem,1.6vw,.92rem);font-weight:950;opacity:.65}.tile.level-2 strong{font-size:clamp(.75rem,2.25vw,1.38rem)}.tile.level-5,.tile.level-6,.tile.level-7{color:#fff;text-shadow:0 1px 2px rgba(13,15,64,.35)}.tile.level-7{background:radial-gradient(circle at 35% 30%,#5263c0,#19265f)!important}.tile-new{animation:tile-in .25s cubic-bezier(.2,.9,.3,1.3)}.tile-merged{animation:tile-merge .34s cubic-bezier(.2,.9,.3,1.35)}
+    .mobile-controls{display:none;justify-content:center;align-items:center;gap:9px;margin:21px auto 0}.mobile-controls div{display:grid;gap:9px}.mobile-controls button{width:57px;height:51px;border:1px solid #e3e2f2;border-radius:15px;background:#fff;box-shadow:0 5px 13px rgba(46,39,111,.11);color:#584bc6;font-size:1.45rem;font-weight:950}.mobile-controls button:active{transform:translateY(2px);background:#f0eeff}
+    .tip{margin:22px 5px 0;padding:15px 18px;background:#fff0bc;border:1px solid #f7dda0;border-radius:15px;color:#6a5218;font-size:.95rem;line-height:1.65}.tip span{margin-right:7px}
+    .side-panel{display:grid;gap:19px;padding-top:64px}.panel{background:rgba(255,255,255,.9);border:1px solid #e5e4f2;border-radius:24px;padding:22px;box-shadow:0 15px 35px rgba(45,40,104,.09);backdrop-filter:blur(14px)}.panel-title{display:flex;align-items:center;gap:12px;padding-bottom:17px;border-bottom:1px solid #ecebf4}.panel-icon{display:grid;place-items:center;flex:0 0 43px;height:43px;border-radius:14px;font-size:1.4rem;font-weight:950}.panel-icon.mint{background:#d7faee;color:#258b6e}.panel-icon.yellow{background:#fff0b8;color:#9a6a0c}.panel-title h2{margin:0 0 3px;font-size:1.13rem}.panel-title p{margin:0;color:var(--muted);font-size:.84rem;font-weight:650}
+    .journey-list{padding-top:12px}.journey-item{min-height:54px;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:11px;position:relative;opacity:.58;transition:opacity .2s,transform .2s}.journey-item.discovered{opacity:1}.journey-item.discovered:hover{transform:translateX(3px)}.journey-badge{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;color:#17204b;font-weight:950;font-size:1.08rem;box-shadow:0 4px 0 rgba(38,37,96,.15)}.journey-item:nth-child(n+6) .journey-badge{color:#fff}.journey-item div strong,.journey-item div small{display:block}.journey-item div strong{font-size:.95rem}.journey-item div small{color:var(--muted);margin-top:1px;font-size:.76rem;font-weight:650}.journey-item>b{min-width:39px;text-align:center;padding:5px 6px;border-radius:8px;background:#f0eff8;color:#626184;font-size:.79rem}.journey-arrow{position:absolute;left:15px;bottom:-6px;color:#aaa7ce;font-size:.72rem;z-index:1}
+    .save-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:16px}.save-row input{min-width:0;width:100%;height:45px;border:1px solid #d9d7eb;border-radius:11px;padding:0 12px;color:var(--ink);background:#fdfcff;font-size:.93rem}.save-row button{border:0;border-radius:11px;padding:0 13px;background:linear-gradient(135deg,#30277c,#6456d8);color:#fff;font-weight:900;cursor:pointer}.saved-message{margin:11px 0 0;color:#18805f;font-size:.84rem;font-weight:850}.ranking-list{list-style:none;padding:0;margin:13px 0 0}.ranking-list li:not(.empty-rank){display:grid;grid-template-columns:29px 1fr auto auto;gap:8px;align-items:center;min-height:42px;border-top:1px solid #efedf5}.ranking-list li:first-child{border-top:0}.ranking-list li strong{font-size:.88rem}.ranking-list li small{color:#8a8ca8;font-size:.73rem}.ranking-list li b{font-size:.9rem;color:var(--violet)}.rank-number{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#efedf6;font-size:.75rem;font-weight:950}.rank-1{background:var(--yellow);color:#604208;box-shadow:0 3px 0 #dcad31}.rank-2{background:#dfe5eb;color:#53606c}.rank-3{background:#f0c9ad;color:#71421d}.empty-rank{text-align:center;color:var(--muted);line-height:1.6;font-size:.87rem;padding:18px 12px 5px}.empty-rank span{display:block;color:#7a6ae5;font-size:1.9rem;margin-bottom:5px}
+    footer{min-height:125px;display:flex;align-items:center;justify-content:center;gap:18px;padding:28px;background:linear-gradient(90deg,#e0f9f1,#ece9ff);color:#53628d;text-align:center;font-weight:750}footer p{margin:0}footer span{color:var(--coral);animation:twinkle 2s ease-in-out infinite alternate}
+    .modal-backdrop{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:rgba(19,24,68,.63);backdrop-filter:blur(9px);animation:fade-in .2s}.modal-backdrop.show{display:grid}.result-modal{width:min(490px,100%);padding:38px;border-radius:30px;background:#fff;text-align:center;box-shadow:0 30px 75px rgba(13,15,58,.3);animation:modal-in .36s cubic-bezier(.2,.9,.3,1.2)}.result-icon{display:grid;place-items:center;width:80px;height:80px;border-radius:25px;margin:0 auto 21px;background:radial-gradient(circle at 35% 30%,#8291fb,#2c347c);color:#fff;font-size:2.6rem;box-shadow:0 9px 0 #171e58,0 15px 28px rgba(32,38,110,.25)}.result-modal .eyebrow{color:#5f54ce}.result-modal h2{margin:0 0 12px;font-size:clamp(1.7rem,5vw,2.3rem)}.result-copy{color:var(--muted);line-height:1.7}.modal-actions{display:flex;gap:11px;justify-content:center;margin-top:24px}.secondary-button{background:#eeecf8;color:#403990}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+    @keyframes tile-in{from{transform:scale(.15);opacity:0}to{transform:scale(1);opacity:1}}@keyframes tile-merge{0%{transform:scale(.82)}60%{transform:scale(1.13) rotate(1deg)}100%{transform:scale(1)}}@keyframes fade-in{from{opacity:0}}@keyframes modal-in{from{transform:translateY(20px) scale(.94);opacity:0}}@keyframes twinkle{from{transform:scale(.6);opacity:.2}to{transform:scale(1.25);opacity:.7}}@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(4deg)}}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(46,200,137,.12)}}
+    @media(max-width:940px){.hero{margin-top:28px;align-items:start}.game-layout{grid-template-columns:1fr;max-width:740px}.side-panel{padding-top:0;grid-template-columns:1fr 1fr}.desktop-hint{display:none}.planet-one{opacity:.55}}
+    @media(max-width:700px){:root{--gap:8px}body{font-size:16px}.topbar{width:calc(100% - 30px);padding:17px 0}.brand{gap:9px}.brand-mark{width:40px;height:40px;border-radius:13px}.sound-button{width:46px;padding:0}.sound-label{display:none}.new-button{padding:0 13px}.hero{display:block;width:calc(100% - 32px);margin:28px auto 25px}.eyebrow{line-height:1.6}.eyebrow span{padding:4px 8px}h1{font-size:clamp(2.45rem,12vw,3.5rem)}.intro{line-height:1.72}.score-cluster{margin-top:25px}.score-card{flex:1;width:auto;min-height:100px;padding:16px 17px}.score-card strong{font-size:1.72rem}.score-card small{margin-top:8px}.game-layout{width:calc(100% - 24px);padding-bottom:52px}.game-toolbar{padding:6px 4px}.play-status strong{font-size:.91rem}.undo-button{padding:0 12px}.undo-button kbd{display:none}.board{border-radius:21px;border-width:4px}.board-cell,.tile{border-radius:12px}.tile{box-shadow:0 5px 0 var(--tile-shadow),0 8px 12px rgba(27,24,90,.17)}.tile::after{inset:6px;border-radius:8px}.tile-icon{font-size:clamp(.95rem,5.7vw,1.55rem);margin-bottom:2px}.tile strong{font-size:clamp(.78rem,4.6vw,1.3rem)}.tile.level-2 strong{font-size:clamp(.63rem,3.65vw,1.05rem)}.tile small{font-size:clamp(.66rem,3vw,.8rem);margin-top:2px}.mobile-controls{display:flex}.tip{margin-top:17px;font-size:.91rem}.side-panel{grid-template-columns:1fr}.panel{padding:20px}footer{min-height:112px;gap:10px;font-size:.89rem}.result-modal{padding:31px 23px}.modal-actions{flex-direction:column-reverse}.space-art i{opacity:.17}.planet{display:none}}
+    @media(max-width:380px){.brand{font-size:1.02rem}.new-button{min-height:43px;font-size:.86rem}.score-cluster{gap:8px}.score-card{padding:14px}.tile strong{font-size:.75rem}.tile.level-2 strong{font-size:.58rem}.journey-item div small{font-size:.72rem}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <main class="site-shell">
+    <div class="space-art" aria-hidden="true">
+      <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+      <span class="planet planet-one"></span><span class="planet planet-two"></span>
+      <i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i><i style="--n:16"></i><i style="--n:17"></i>
+    </div>
+    <header class="topbar">
+      <a class="brand" href="#game" aria-label="宇宙尺度 2048 首頁"><span class="brand-mark" aria-hidden="true">✦</span><span>宇宙尺度 <strong>2048</strong></span></a>
+      <div class="header-actions">
+        <button class="sound-button" id="soundButton" aria-pressed="true" aria-label="關閉音效"><span class="sound-icon" aria-hidden="true">♪</span><span class="sound-label">音效開啟</span></button>
+        <button class="new-button" data-action="new"><span aria-hidden="true">↻</span> 新遊戲</button>
+      </div>
+    </header>
+    <section class="hero" id="game">
+      <div class="hero-copy"><p class="eyebrow"><span>探索任務 01</span> 從微觀一路合成到無限宇宙</p><h1>滑動、合成，<br><em>創造你的宇宙。</em></h1><p class="intro">讓相同尺度的天體相遇，從一顆原子開始，逐步形成分子、星際塵埃與星系。你能抵達最終的宇宙嗎？</p></div>
+      <div class="score-cluster" aria-label="分數資訊"><div class="score-card coral"><span>目前分數</span><strong id="score">0</strong><small>探索值</small></div><div class="score-card violet"><span>最佳紀錄</span><strong id="best">0</strong><small>歷史最高</small></div></div>
+    </section>
+    <section class="game-layout">
+      <div class="game-column">
+        <div class="game-toolbar"><div class="play-status"><span class="status-dot"></span><strong>探索進行中</strong><span class="desktop-hint">使用方向鍵或滑動方塊</span></div><button class="undo-button" id="undoButton" disabled><span class="undo-icon" aria-hidden="true">↶</span> 復原 <kbd>Undo</kbd></button></div>
+        <div class="board" id="board" aria-label="宇宙尺度 2048 遊戲盤，可使用方向鍵或觸控滑動">
+          <div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div><div class="board-cell"></div>
+        </div>
+        <div class="mobile-controls" aria-label="方向控制"><button data-move="left" aria-label="向左">←</button><div><button data-move="up" aria-label="向上">↑</button><button data-move="down" aria-label="向下">↓</button></div><button data-move="right" aria-label="向右">→</button></div>
+        <p class="tip"><span aria-hidden="true">💡</span><strong>合成提示：</strong>每次移動後會出現新原子；善用邊角排列，較容易保留高階天體。</p>
+      </div>
+      <aside class="side-panel">
+        <section class="panel journey-panel"><div class="panel-title"><span class="panel-icon mint" aria-hidden="true">⌁</span><div><h2>宇宙演化路線</h2><p>兩個相同尺度，合成下一階段</p></div></div><div class="journey-list" id="journeyList"></div></section>
+        <section class="panel ranking-panel"><div class="panel-title"><span class="panel-icon yellow" aria-hidden="true">★</span><div><h2>星際排行榜</h2><p>保留本裝置上最好的五次紀錄</p></div></div><div class="save-row"><label><span class="sr-only">玩家名稱</span><input id="playerName" maxlength="10" value="宇宙旅人" placeholder="輸入玩家名稱"></label><button id="saveScore">記錄 0</button></div><p class="saved-message" id="toast" role="status" hidden></p><ol class="ranking-list" id="rankingList"></ol></section>
+      </aside>
+    </section>
+    <footer><span aria-hidden="true">✦</span><p>從微小原子到浩瀚宇宙，每一次合成都是一場尺度的躍進。</p><span aria-hidden="true">✦</span></footer>
+    <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div class="result-modal"><div class="result-icon" id="resultIcon" aria-hidden="true">∞</div><p class="eyebrow" id="resultEyebrow"></p><h2 id="resultTitle"></h2><p class="result-copy" id="resultCopy"></p><div class="modal-actions"><button class="secondary-button" id="continueButton">繼續探索</button><button class="new-button" data-action="new">開始新宇宙</button></div></div>
+    </div>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      const LEVELS = [
+        {name:"原子",value:2,icon:"⚛",color:"#62e6c0",shadow:"#21a783",note:"萬物最小的起點"},
+        {name:"分子",value:4,icon:"⬡",color:"#62d9f5",shadow:"#259bbb",note:"原子牽手形成結構"},
+        {name:"星際塵埃",value:8,icon:"✦",color:"#ffd867",shadow:"#d49d22",note:"散落星空的微粒"},
+        {name:"行星",value:16,icon:"●",color:"#ff9f6e",shadow:"#d7653d",note:"繞著恆星運行"},
+        {name:"恆星系",value:32,icon:"☀",color:"#ff6f91",shadow:"#c93b62",note:"恆星與它的夥伴"},
+        {name:"星系",value:64,icon:"◎",color:"#be86ff",shadow:"#7943c4",note:"億萬恆星的家園"},
+        {name:"星系團",value:128,icon:"✺",color:"#786df4",shadow:"#4c43a8",note:"眾多星系的集合"},
+        {name:"宇宙",value:256,icon:"∞",color:"#24347c",shadow:"#111a4d",note:"時空與萬物的總和"}
+      ];
+      let nextId=3, board=[{id:1,level:0},null,null,null,null,null,{id:2,level:0},null,null,null,null,null,null,null,null,null], score=0;
+      let best=Number(localStorage.getItem("cosmic2048-best")||0), history=[], soundOn=true, status="playing", lastSpawnId=2, mergedIds=[], hasWon=false;
+      let ranking=[]; try{ranking=JSON.parse(localStorage.getItem("cosmic2048-ranking")||"[]")}catch{ranking=[]}
+      const $=selector=>document.querySelector(selector), boardElement=$("#board"), modal=$("#resultModal");
+
+      function lineIndexes(direction){
+        const lines=[]; for(let n=0;n<4;n++){const line=[];for(let p=0;p<4;p++){if(direction==="left")line.push(n*4+p);if(direction==="right")line.push(n*4+3-p);if(direction==="up")line.push(p*4+n);if(direction==="down")line.push((3-p)*4+n)}lines.push(line)} return lines;
+      }
+      function canMove(source){
+        if(source.some(cell=>cell===null))return true;
+        for(let row=0;row<4;row++)for(let col=0;col<4;col++){const level=source[row*4+col]?.level;if(col<3&&level===source[row*4+col+1]?.level)return true;if(row<3&&level===source[(row+1)*4+col]?.level)return true}return false;
+      }
+      function cloneBoard(source){return source.map(cell=>cell?{...cell}:null)}
+      function spawnTile(source){
+        const empty=source.map((cell,index)=>cell?-1:index).filter(index=>index>=0); if(!empty.length)return {board:source,spawnedId:-1};
+        const index=empty[Math.floor(Math.random()*empty.length)],id=nextId++,next=[...source];next[index]={id,level:Math.random()<.9?0:1};return {board:next,spawnedId:id};
+      }
+      function playTone(kind){
+        if(!soundOn)return;try{const Context=window.AudioContext||window.webkitAudioContext,context=new Context(),oscillator=context.createOscillator(),gain=context.createGain();oscillator.type=kind==="win"?"triangle":"sine";oscillator.frequency.value=kind==="win"?784:kind==="merge"?523:262;gain.gain.setValueAtTime(.0001,context.currentTime);gain.gain.exponentialRampToValueAtTime(kind==="win"?.12:.045,context.currentTime+.01);gain.gain.exponentialRampToValueAtTime(.0001,context.currentTime+(kind==="win"?.38:.12));oscillator.connect(gain);gain.connect(context.destination);oscillator.start();oscillator.stop(context.currentTime+(kind==="win"?.4:.14));oscillator.addEventListener("ended",()=>context.close())}catch{}
+      }
+      function move(direction){
+        if(status!=="playing")return;const next=Array(16).fill(null),justMerged=[];let gained=0,changed=false;
+        for(const indexes of lineIndexes(direction)){const compact=indexes.map(index=>board[index]).filter(Boolean),result=[];for(let index=0;index<compact.length;index++){if(index+1<compact.length&&compact[index].level===compact[index+1].level){const level=Math.min(compact[index].level+1,LEVELS.length-1),id=nextId++;result.push({id,level});justMerged.push(id);gained+=LEVELS[level].value;index++}else result.push(compact[index])}indexes.forEach((boardIndex,position)=>next[boardIndex]=result[position]||null);if(indexes.some(boardIndex=>board[boardIndex]?.id!==next[boardIndex]?.id))changed=true}
+        if(!changed)return;history=[...history.slice(-19),{board:cloneBoard(board),score}];const spawned=spawnTile(next);board=spawned.board;score+=gained;mergedIds=justMerged;lastSpawnId=spawned.spawnedId;if(score>best){best=score;localStorage.setItem("cosmic2048-best",String(best))}playTone(justMerged.length?"merge":"move");render();
+        const reachedUniverse=board.some(cell=>cell?.level===LEVELS.length-1);if(reachedUniverse&&!hasWon){hasWon=true;setTimeout(()=>showResult("won"),250)}else if(!canMove(board))setTimeout(()=>showResult("lost"),250);
+      }
+      function newGame(){const fresh=Array(16).fill(null),first=spawnTile(fresh),second=spawnTile(first.board);board=second.board;lastSpawnId=second.spawnedId;mergedIds=[];score=0;history=[];status="playing";hasWon=false;modal.classList.remove("show");playTone("move");render()}
+      function undo(){const previous=history.at(-1);if(!previous)return;board=cloneBoard(previous.board);score=previous.score;history=history.slice(0,-1);status="playing";mergedIds=[];modal.classList.remove("show");playTone("move");render()}
+      function showResult(kind){status=kind;$("#resultIcon").textContent=kind==="won"?"∞":"☄";$("#resultEyebrow").textContent=kind==="won"?"探索里程碑達成":"這趟旅程告一段落";$("#resultTitle").textContent=kind==="won"?"你創造了宇宙！":"星盤已經填滿了";$("#resultCopy").textContent=kind==="won"?`目前獲得 ${score.toLocaleString()} 分，你可以繼續挑戰更高紀錄。`:`本次獲得 ${score.toLocaleString()} 分，換個排列策略再出發吧！`;$("#continueButton").style.display=kind==="won"?"inline-flex":"none";modal.classList.add("show");if(kind==="won")playTone("win")}
+      function renderBoard(){boardElement.querySelectorAll(".tile").forEach(tile=>tile.remove());board.forEach((tile,index)=>{if(!tile)return;const level=LEVELS[tile.level],element=document.createElement("div");element.className=`tile level-${tile.level}${tile.id===lastSpawnId?" tile-new":""}${mergedIds.includes(tile.id)?" tile-merged":""}`;element.style.setProperty("--row",Math.floor(index/4));element.style.setProperty("--col",index%4);element.style.setProperty("--tile-color",level.color);element.style.setProperty("--tile-shadow",level.shadow);element.setAttribute("aria-label",`${level.name}，${level.value} 點`);const icon=document.createElement("span"),name=document.createElement("strong"),value=document.createElement("small");icon.className="tile-icon";icon.setAttribute("aria-hidden","true");icon.textContent=level.icon;name.textContent=level.name;value.textContent=level.value;element.append(icon,name,value);boardElement.append(element)})}
+      function renderJourney(){const highest=board.reduce((value,tile)=>Math.max(value,tile?.level||0),0),list=$("#journeyList");list.replaceChildren();LEVELS.forEach((level,index)=>{const item=document.createElement("div");item.className=`journey-item${index<=highest?" discovered":""}`;const badge=document.createElement("span"),copy=document.createElement("div"),name=document.createElement("strong"),note=document.createElement("small"),value=document.createElement("b");badge.className="journey-badge";badge.style.background=level.color;badge.textContent=level.icon;name.textContent=level.name;note.textContent=level.note;copy.append(name,note);value.textContent=level.value;item.append(badge,copy,value);if(index<LEVELS.length-1){const arrow=document.createElement("span");arrow.className="journey-arrow";arrow.setAttribute("aria-hidden","true");arrow.textContent="↓";item.append(arrow)}list.append(item)})}
+      function renderRanking(){const list=$("#rankingList");list.replaceChildren();if(!ranking.length){const empty=document.createElement("li"),icon=document.createElement("span");empty.className="empty-rank";icon.textContent="☄";empty.append(icon,"尚未留下紀錄。完成幾次合成後，把你的探索分數記錄下來吧！");list.append(empty);return}ranking.forEach((entry,index)=>{const item=document.createElement("li"),number=document.createElement("span"),name=document.createElement("strong"),date=document.createElement("small"),points=document.createElement("b");number.className=`rank-number rank-${index+1}`;number.textContent=index+1;name.textContent=entry.name;date.textContent=entry.date;points.textContent=Number(entry.score).toLocaleString();item.append(number,name,date,points);list.append(item)})}
+      function render(){$("#score").textContent=score.toLocaleString();$("#best").textContent=best.toLocaleString();$("#saveScore").textContent=`記錄 ${score.toLocaleString()}`;$("#undoButton").disabled=!history.length;renderBoard();renderJourney();renderRanking()}
+      function saveScore(){const player=$("#playerName").value.trim().slice(0,10)||"宇宙旅人",date=new Intl.DateTimeFormat("zh-TW",{month:"numeric",day:"numeric"}).format(new Date());ranking=[...ranking,{id:Date.now(),name:player,score,date}].sort((a,b)=>b.score-a.score||b.id-a.id).slice(0,5);localStorage.setItem("cosmic2048-ranking",JSON.stringify(ranking));const toast=$("#toast");toast.textContent="✓ 已將這次探索記錄到排行榜！";toast.hidden=false;setTimeout(()=>toast.hidden=true,2400);renderRanking()}
+
+      document.querySelectorAll("[data-action='new']").forEach(button=>button.addEventListener("click",newGame));
+      document.querySelectorAll("[data-move]").forEach(button=>button.addEventListener("click",()=>move(button.dataset.move)));
+      $("#undoButton").addEventListener("click",undo);$("#saveScore").addEventListener("click",saveScore);
+      $("#continueButton").addEventListener("click",()=>{status="playing";modal.classList.remove("show")});
+      $("#soundButton").addEventListener("click",event=>{soundOn=!soundOn;event.currentTarget.setAttribute("aria-pressed",String(soundOn));event.currentTarget.setAttribute("aria-label",soundOn?"關閉音效":"開啟音效");event.currentTarget.querySelector(".sound-icon").textContent=soundOn?"♪":"×";event.currentTarget.querySelector(".sound-label").textContent=soundOn?"音效開啟":"音效關閉"});
+      document.addEventListener("keydown",event=>{const directions={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};if(directions[event.key]){event.preventDefault();move(directions[event.key])}});
+      let touchStart=null;boardElement.addEventListener("pointerdown",event=>touchStart={x:event.clientX,y:event.clientY});boardElement.addEventListener("pointercancel",()=>touchStart=null);boardElement.addEventListener("pointerup",event=>{if(!touchStart)return;const dx=event.clientX-touchStart.x,dy=event.clientY-touchStart.y;touchStart=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"))});
+      render();
+    })();
+  </script>
+</body>
+</html>
